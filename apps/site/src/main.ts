@@ -176,26 +176,32 @@ let rate = 0;
 let boost = 0;
 let hold = 0;
 let last = performance.now();
+let textAt = -Infinity;
+el.thumbs.forEach((t, i) => (t.style.backgroundImage = photo(SKIES[i % SKIES.length]!)));
 
-function paint() {
+/** Assigning the same text still costs a style and layout pass, so only real changes are written. */
+function write(node: HTMLElement | null, text: string) {
+  if (node && node.textContent !== text) node.textContent = text;
+}
+
+function paint(now: number) {
   const f = Math.min(1, mb / TOTAL);
   const files = Math.min(FILES, Math.floor(f * FILES + 0.0001));
   const shown = mb >= TOTAL ? "654 MB" : `${Math.round(mb)} MB`;
-  if (el.pct) el.pct.textContent = String(Math.floor(f * 100));
-  if (el.done) el.done.textContent = shown;
-  if (el.speed) el.speed.textContent = rate.toFixed(1);
   if (el.bar) el.bar.style.transform = `scaleX(${f})`;
-  if (el.files) el.files.textContent = `${files} of ${FILES}`;
-  if (el.eta) el.eta.textContent = mb >= TOTAL ? "Done. Verified." : rate > 0 ? `About ${Math.max(1, Math.ceil((TOTAL - mb) / rate))} seconds left` : "Starting…";
-  el.thumbs.forEach((t, i) => {
-    const sky = SKIES[i % SKIES.length]!;
-    t.style.backgroundImage = photo(sky);
-    t.classList.toggle("is-done", files > i);
-  });
-  if (el.pcFiles) el.pcFiles.textContent = `${files} of ${FILES} files`;
   if (el.pcBar) el.pcBar.style.transform = `scaleX(${f})`;
-  if (el.pcDone) el.pcDone.textContent = `${shown} of ${TOTAL} MB`;
-  if (el.pcSpeed) el.pcSpeed.textContent = `${rate.toFixed(1)} MB/s`;
+  // The bars move every frame; digits change ten times a second, as fast as they can be read.
+  if (now - textAt < 100) return;
+  textAt = now;
+  write(el.pct, String(Math.floor(f * 100)));
+  write(el.done, shown);
+  write(el.speed, rate.toFixed(1));
+  write(el.files, `${files} of ${FILES}`);
+  write(el.eta, mb >= TOTAL ? "Done. Verified." : rate > 0 ? `About ${Math.max(1, Math.ceil((TOTAL - mb) / rate))} seconds left` : "Starting…");
+  el.thumbs.forEach((t, i) => t.classList.toggle("is-done", files > i));
+  write(el.pcFiles, `${files} of ${FILES} files`);
+  write(el.pcDone, `${shown} of ${TOTAL} MB`);
+  write(el.pcSpeed, `${rate.toFixed(1)} MB/s`);
 }
 
 function tick(now: number) {
@@ -216,18 +222,14 @@ function tick(now: number) {
       hold = 3.2;
     }
   }
-  paint();
-  requestAnimationFrame(tick);
+  paint(now);
 }
 
 if (reduced.matches) {
   mb = TOTAL * 0.38;
   rate = 34.2;
-  paint();
-} else {
-  paint();
-  requestAnimationFrame(tick);
 }
+paint(last);
 
 /** Called when a tapped photo lands: the transfer surges a little. */
 export function surge() {
@@ -257,10 +259,11 @@ pebbles.forEach((el, i) => {
 let roll = 0;
 let rollLast = performance.now();
 let burstAt = -1;
+let grooveWidth = 0;
 function railTick(now: number) {
   const dt = Math.min(0.1, (now - rollLast) / 1000);
   rollLast = now;
-  const w = groove ? groove.clientWidth : 0;
+  const w = grooveWidth;
   const pace = 0.1 + 0.45 * Math.min(1, Math.log(1 + rate) / Math.log(101));
   if (hold <= 0) roll = (roll + dt * pace) % 1;
   pebbles.forEach((el, i) => {
@@ -280,9 +283,23 @@ function railTick(now: number) {
     el.style.opacity = String(o);
   });
   if (destPuck) destPuck.classList.toggle("is-done", hold > 0);
-  requestAnimationFrame(railTick);
 }
-if (groove && !reduced.matches) requestAnimationFrame(railTick);
+
+// One loop drives the readout and the rail, and only while the console is on screen.
+const demo = document.querySelector<HTMLElement>("[data-console]");
+if (demo && !reduced.matches) {
+  let frame = 0;
+  const loop = (now: number) => {
+    tick(now);
+    railTick(now);
+    frame = requestAnimationFrame(loop);
+  };
+  if (groove) new ResizeObserver(() => (grooveWidth = groove.clientWidth)).observe(groove);
+  new IntersectionObserver((entries) => {
+    cancelAnimationFrame(frame);
+    if (entries.at(-1)!.isIntersecting) frame = requestAnimationFrame(loop);
+  }).observe(demo);
+}
 const key = document.querySelector<HTMLButtonElement>(".console [data-toss]");
 key?.addEventListener("click", () => {
   burstAt = performance.now();

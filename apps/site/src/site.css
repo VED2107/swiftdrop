@@ -706,20 +706,29 @@ section {
 .link {
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--red-lit), transparent);
-  background-size: 200% 100%;
+  overflow: hidden;
+}
+/* Three widths of a two-width pattern, moved by transform so the compositor runs it without repainting. */
+.link::before {
+  content: "";
+  display: block;
+  width: 300%;
+  height: 100%;
+  margin-left: -200%;
+  background: linear-gradient(90deg, transparent, var(--red-lit), transparent) 100% 0 / 66.6667% 100%;
+  transform: translateX(33.3333%);
   animation: flow 2.4s linear infinite;
 }
 @keyframes flow {
   from {
-    background-position: 100% 0;
+    transform: none;
   }
   to {
-    background-position: -100% 0;
+    transform: translateX(66.6667%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .link {
+  .link::before {
     animation: none;
   }
 }
@@ -767,20 +776,29 @@ section {
 .link {
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--red-lit), transparent);
-  background-size: 200% 100%;
+  overflow: hidden;
+}
+/* Three widths of a two-width pattern, moved by transform so the compositor runs it without repainting. */
+.link::before {
+  content: "";
+  display: block;
+  width: 300%;
+  height: 100%;
+  margin-left: -200%;
+  background: linear-gradient(90deg, transparent, var(--red-lit), transparent) 100% 0 / 66.6667% 100%;
+  transform: translateX(33.3333%);
   animation: flow 2.4s linear infinite;
 }
 @keyframes flow {
   from {
-    background-position: 100% 0;
+    transform: none;
   }
   to {
-    background-position: -100% 0;
+    transform: translateX(66.6667%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .link {
+  .link::before {
     animation: none;
   }
 }
@@ -1628,8 +1646,23 @@ details,
   padding: 0;
   cursor: pointer;
   background: var(--clay-red-skirt);
-  box-shadow: 0 16px 34px -12px rgb(0 0 0 / 0.8), 0 0 0 12px rgb(216 50 42 / 0.08);
+  box-shadow: 0 16px 34px -12px rgb(0 0 0 / 0.8);
+}
+/* The halo at rest and at full breath, cross-faded: opacity costs no repaint, an animated shadow does. */
+.send-key::before,
+.send-key::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 12px rgb(216 50 42 / 0.08);
   animation: send-breathe 2.6s ease-in-out infinite;
+}
+.send-key::after {
+  opacity: 0;
+  box-shadow: 0 0 0 18px rgb(216 50 42 / 0.12), 0 0 50px rgb(216 50 42 / 0.25);
+  animation-name: send-breathe-full;
 }
 .send-key-face {
   position: absolute;
@@ -1658,11 +1691,17 @@ details,
 }
 @keyframes send-breathe {
   50% {
-    box-shadow: 0 16px 34px -12px rgb(0 0 0 / 0.8), 0 0 0 18px rgb(216 50 42 / 0.12), 0 0 50px rgb(216 50 42 / 0.25);
+    opacity: 0;
+  }
+}
+@keyframes send-breathe-full {
+  50% {
+    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .send-key,
+  .send-key::before,
+  .send-key::after,
   .puck.is-land {
     animation: none;
   }

@@ -14,8 +14,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" />
-    <!-- Indian networks reach pages.dev in Mumbai but this domain in Paris (snowbros/cdn). If it fails, the picture loads from this domain instead. -->
-    <script>addEventListener("error",function(e){var i=e.target,h="https://snowbros-img.pages.dev/swiftdrop.snowbros.me";if(i.tagName!=="IMG"||(i.currentSrc||i.src).indexOf(h))return;[...((i.closest("picture")||i).children),i].forEach(function(n){["srcset","src"].forEach(function(a){var v=n.getAttribute(a);if(v)n.setAttribute(a,v.replaceAll(h,""))})})},true)</script>
+    <!-- Indian networks reach pages.dev in Mumbai but this domain in Paris (snowbros/cdn). If it fails, the picture loads from this domain instead. Pictures further down load right after the page does. -->
+    <script>addEventListener("error",function(e){var i=e.target,h="https://snowbros-img.pages.dev/swiftdrop.snowbros.me";if(i.tagName!=="IMG"||(i.currentSrc||i.src).indexOf(h))return;[...((i.closest("picture")||i).children),i].forEach(function(n){["srcset","src"].forEach(function(a){var v=n.getAttribute(a);if(v)n.setAttribute(a,v.replaceAll(h,""))})})},true);addEventListener("load",function(){document.querySelectorAll("img[loading=lazy]").forEach(function(i){i.loading="eager"})})</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

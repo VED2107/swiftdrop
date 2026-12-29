@@ -14,7 +14,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" />
-    <link rel="preload" as="image" href="/shots/app-home.webp" type="image/webp" />
+    <!-- Indian networks reach pages.dev in Mumbai but this domain in Paris (snowbros/cdn). If it fails, the picture loads from this domain instead. -->
+    <script>addEventListener("error",function(e){var i=e.target,h="https://snowbros-img.pages.dev/swiftdrop.snowbros.me";if(i.tagName!=="IMG"||(i.currentSrc||i.src).indexOf(h))return;[...((i.closest("picture")||i).children),i].forEach(function(n){["srcset","src"].forEach(function(a){var v=n.getAttribute(a);if(v)n.setAttribute(a,v.replaceAll(h,""))})})},true)</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -103,15 +104,15 @@
         </div>
         <ol class="steps">
           <li class="step" data-reveal>
-            <div class="handset"><img src="/shots/phone-home.webp" width="786" height="1704" loading="lazy" alt="The iPhone connected to the PC, with Send photos and Send files tiles" /></div>
+            <div class="handset"><img src="https://snowbros-img.pages.dev/swiftdrop.snowbros.me/shots/phone-home.webp" width="786" height="1704" loading="lazy" alt="The iPhone connected to the PC, with Send photos and Send files tiles" /></div>
             <p><b>Scan</b>The camera opens SwiftDrop. Tap Allow on the other device.</p>
           </li>
           <li class="step" data-reveal>
-            <div class="handset"><img src="/shots/phone-review.webp" width="786" height="1704" loading="lazy" alt="Nineteen photos selected, ready to send to the PC" /></div>
+            <div class="handset"><img src="https://snowbros-img.pages.dev/swiftdrop.snowbros.me/shots/phone-review.webp" width="786" height="1704" loading="lazy" alt="Nineteen photos selected, ready to send to the PC" /></div>
             <p><b>Pick</b>Choose photos and videos. Review, then send.</p>
           </li>
           <li class="step" data-reveal>
-            <div class="handset"><img src="/shots/phone-done.webp" width="786" height="1704" loading="lazy" alt="Transfer complete and verified on the iPhone" /></div>
+            <div class="handset"><img src="https://snowbros-img.pages.dev/swiftdrop.snowbros.me/shots/phone-done.webp" width="786" height="1704" loading="lazy" alt="Transfer complete and verified on the iPhone" /></div>
             <p><b>Done</b>Every file verified against the original.</p>
           </li>
         </ol>
